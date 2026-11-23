@@ -2,7 +2,7 @@
 
 Rules and a simulator for the shadow direction of a vertical pole, given latitude, solar declination, and true solar time.
 
-The main reference is [`shadow-north-rulebook.md`](shadow-north-rulebook.md). It covers the exact bearing formula, noon and sunrise/sunset limits, worked examples, and a compact field rule of thumb.
+The main reference is [`shadow-north-rulebook.md`](shadow-north-rulebook.md). It covers the exact bearing formula, noon and sunrise/sunset limits, worked examples, hand sin/cos approximations, and a compact field rule of thumb.
 
 ## Quick morning card
 

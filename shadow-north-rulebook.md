@@ -429,6 +429,40 @@ Between anchors: straight lines (±1.5°). For x > 1 you can always flip:
 rot = 90 − atan(1/x). Polynomial alternative on [0,1]:
 `atan(x) ≈ 45x + x(1−x)(12.5 + 10x²)` (±0.42°).
 
+## Hand sin/cos — minimax piecewise (0–90°)
+
+For hand work, use the tangent line at one end and the parabola at the other.
+The split is chosen to equalize the two errors, not at the midpoint.
+
+Let `x` be the angle in degrees and `57.3 = 180/π`.
+
+| function | range | hand rule |
+|---|---|---|
+| `sin x` | `0 ≤ x ≤ 34.47°` | `x / 57.3` |
+| `sin x` | `34.47° ≤ x ≤ 90°` | `1 − ((90 − x) / 57.3)² / 2` |
+| `cos x` | `0 ≤ x ≤ 55.53°` | `1 − (x / 57.3)² / 2` |
+| `cos x` | `55.53° ≤ x ≤ 90°` | `(90 − x) / 57.3` |
+
+Best split and max absolute error:
+
+| function | split | max abs error |
+|---|---|---|
+| `sin` | `34.47°` | `0.0356` |
+| `cos` | `55.53°` | `0.0356` |
+
+The error is in sine/cosine value; at the split it is about `2.5°` of angle.
+The practical rounded split `sin 35° / cos 55°` gives `0.037`, still about
+`2.5°`. Sin and cos are mirrors — `sin x = cos(90° − x)` — so the two splits
+add to 90°.
+
+Outside 0–90° use symmetry: `sin(180° − x) = sin x`,
+`sin(−x) = −sin x`, `cos(180° − x) = −cos x`, `cos(−x) = cos x`.
+
+These are the sin/cos counterparts of Step 5. Use them for `sin δ`, `cos L`,
+`tan δ = sin δ / cos δ`, and the master formula when no calculator is
+available. Near 0° the linear rule is best; near 90° the quadratic rule is
+best.
+
 ## Step 6 — Rotate the shadow onto north
 
 The shadow is a **line** (two ends); north is the end it points to at solar noon.
