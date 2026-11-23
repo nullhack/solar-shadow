@@ -554,6 +554,68 @@ winter the sun may not rise before 9am, so the sunrise rule has no reading.
 
 Check: 40N equinox -> 9am 57°, 10am 42°, 11am 23°, noon 0°.
 
+### Hand-only version — restricted domain
+
+For a single field domain, use all three:
+
+```
+|L| < 34.47°      |δ| ≤ 23.45°      |L − δ| ≤ 34.47°
+```
+
+The last condition means the noon sun is at least 55.5° high. Every angle
+then stays on the hand branches:
+
+```
+sin δ      ≈ δ / 57.3
+sin L      ≈ L / 57.3
+cos L      ≈ 1 − (L / 57.3)² / 2
+sin(L − δ) ≈ (L − δ) / 57.3
+```
+
+**6:00–9:00 — hand sunrise rule**
+
+```
+sunrise_tilt ≈ δ / (1 − (L / 57.3)² / 2)
+rot_sunrise  = 90 + sunrise_tilt
+
+u = hours after sunrise
+rot = rot_sunrise − 15 · (L / 57.3) · u
+```
+
+The arcsin is dropped; it costs about 1° of tilt at the edge of the domain.
+`L` and `δ` are in degrees. The first two restrictions are enough for this
+rule; `|L − δ| ≤ 34.47°` is mainly the noon rule's domain.
+
+**9:00–12:00 — hand noon rule**
+
+```
+h = 15 · |t|
+d = L − δ
+
+rot = atan2( 57.3 · tan(h), d )
+```
+
+| solar time | `rot` |
+|---|---|
+| 9am | `atan2(57, d)` |
+| 10am | `atan2(33, d)` |
+| 11am | `atan2(15, d)` |
+| noon | `0` if `d > 0`; `180` if `d < 0`; undefined if `d = 0` |
+
+The `atan2` form handles the sign of `d` automatically.
+
+Worst error in this restricted domain against the exact Step 4 result, sun up:
+
+| Rule | 6am | 7am | 8am | 9am | 10am | 11am |
+|---|---|---|---|---|---|---|
+| Hand sunrise | 1.5° | 3.1° | 4.8° | 8.2° | — | — |
+| Hand noon | — | — | — | 10.1° | 7.0° | 4.3° |
+
+The hand sine adds at most about 2.5° to the exact sunrise rule; at 9am the
+linear sunrise rotation itself is already the main error. In the noon rule
+the hand sine changes the 9–11am result by at most about 1.8°; the rest is
+the near-noon rule's own error.
+
 Fallback: Step 4 exact master formula (`rot = atan(X0/N)`), especially when
 `L` is close to `δ`.
 
