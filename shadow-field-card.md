@@ -27,6 +27,10 @@ Bearing is signed from north:
 - `west_amount` — scaled west amount; 0 at noon, 1 at 6:00
 - `noon_north` — scaled noon north component
 - `meridian_angle` — angle from the noon shadow line
+- `stick_height` — height of the vertical stick
+- `noon_angle` — angular distance of the noon sun from overhead
+- `noon_shadow_ratio` — noon shadow length divided by stick height
+- `noon_shadow_length` — length of the shortest shadow
 
 ## 1. Declination
 
@@ -97,9 +101,27 @@ At noon:
 west_amount = 0  →  meridian_angle = 0
 ```
 
+### Noon / shortest shadow
+
+The noon shadow is the shortest shadow of the day and lies on the meridian.
+
+```text
+noon_angle = |latitude − declination|
+
+noon_shadow_ratio = sin(noon_angle) / cos(noon_angle)
+
+noon_shadow_length = stick_height * noon_shadow_ratio
+```
+
+Direction:
+
 - `latitude > declination` → noon shadow points north
 - `latitude < declination` → noon shadow points south
-- `latitude = declination` → noon shadow disappears; bearing is ill-defined
+- `latitude = declination` → shadow length zero; direction undefined
+
+Requires `|latitude − declination| < 90°` for a finite noon shadow.
+
+At exactly `90°`, the sun is on the horizon. If `|latitude − declination| > 90°`, the sun is below the horizon at noon.
 
 ## 5. Afternoon — mirror of morning
 
@@ -126,7 +148,8 @@ Examples:
 
 ## Field notes
 
-- Use **solar time**. If using clock time, treat the shortest shadow as noon.
+- Use **solar time**. The shortest shadow occurs at true solar noon.
+- Latitude and declination give the noon shadow’s length and direction, but not the clock time of noon; clock noon also needs longitude, time zone, and the equation of time.
 - If `sunrise_hour > 6:00`, the 6:00 value is before sunrise — start at `sunrise_hour`.
 - Near sunrise and sunset, shadows are long and direction changes quickly.
 - Near the `90°` limit, the sunrise rule is rough.
