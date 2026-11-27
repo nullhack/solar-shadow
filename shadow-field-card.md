@@ -3,34 +3,48 @@
 All angles in degrees. All `sin`/`cos` arguments are in degrees.  
 Solar time: **12:00 = local solar noon**.
 
-Bearing is signed from north:
+Bearing is the direction the shadow points, measured from true north.
+It is the shadow direction, not the sun direction.
 
 ```text
-0 = N
-−90 = W
+ 0 = N
 +90 = E
+−90 = W
 ±180 = S
 ```
+
+To find north: sight from the stick base along the shadow to its tip, then turn by `−bearing`. A positive turn is clockwise.
 
 ## Legend
 
 - `latitude` — latitude; `+` north, `−` south
 - `declination` — solar declination; `+` north, `−` south
 - `solar_hour` — local solar time; 12 = noon
-- `bearing` — shadow direction from north
+- `hours_from_noon` — `12 − solar_hour`; negative in the afternoon
+- `angle_from_noon` — `15 × abs(hours_from_noon)`; 0 at noon, 45 at 9:00 or 15:00
+- `side_part` — sideways shadow component; positive; west in the morning, east in the afternoon
+- `north_part` — north component of the shadow; negative means the shadow points south
+- `meridian_angle` — angle from the nearest north/south line; 0–90
+- `angle_from_north` — unsigned angle between the shadow and north; 0–180
+- `east_west_sign` — `−1` in the morning (west), `+1` in the afternoon (east)
+- `bearing` — signed shadow direction from north
 - `equinox_angle` — signed days from the nearest equinox, used directly as degrees
-- `sunrise_angle` — signed sunrise offset; `+` = sun north of east / shadow south of west; `−` = sun south of east / shadow north of west
-- `sunrise_hour` — solar time of sunrise
-- `bearing_at_sunrise` — shadow bearing at sunrise
-- `bearing_rate` — bearing change per hour
-- `hours_from_noon` — `12 − solar_hour`
-- `west_amount` — scaled west amount; 0 at noon, 1 at 6:00
-- `noon_north` — scaled noon north component
-- `meridian_angle` — angle from the noon shadow line
 - `stick_height` — height of the vertical stick
 - `noon_angle` — angular distance of the noon sun from overhead
 - `noon_shadow_ratio` — noon shadow length divided by stick height
 - `noon_shadow_length` — length of the shortest shadow
+
+## Common values
+
+| `solar_hour` | `angle_from_noon` | `sin` | `cos` |
+|---:|---:|---:|---:|
+| 6:00 or 18:00 | 90° | 1.000 | 0 |
+| 7:00 or 17:00 | 75° | .966 | .259 |
+| 8:00 or 16:00 | 60° | .866 | .500 |
+| 9:00 or 15:00 | 45° | .707 | .707 |
+| 10:00 or 14:00 | 30° | .500 | .866 |
+| 11:00 or 13:00 | 15° | .259 | .966 |
+| 12:00 | 0° | 0 | 1.000 |
 
 ## 1. Declination
 
@@ -45,60 +59,52 @@ At an equinox: `equinox_angle = 0`.
 At a solstice: `equinox_angle = ±90`.  
 One day is about `1°`.
 
-## 2. 6:00–9:00 — sunrise rule
-
-```text
-sunrise_angle = arcsin( sin(declination) / cos(latitude) )
-
-sunrise_hour = 6 − 4 * ( sin(latitude) * sin(declination) )
-                    / ( cos(latitude) * cos(declination) )
-
-bearing_at_sunrise = −(90 + sunrise_angle)
-
-bearing_rate = 15 * sin(latitude)
-
-bearing = bearing_at_sunrise
-        + bearing_rate * (solar_hour − sunrise_hour)
-```
-
-**Valid when:**
-
-```text
-|declination| + |latitude| ≤ 90°
-```
-
-Above that: no sunrise that day — polar day or polar night.  
-At exactly `90°`, the sun just grazes the horizon.
-
-## 3. 9:00–10:00 — bridge
-
-```text
-bearing_9am  = 6–9 rule at 9:00
-bearing_10am = 10–12 rule at 10:00
-
-bearing = (bearing_9am + bearing_10am) / 2
-```
-
-## 4. 10:00–12:00 — noon rule
+## 2. Bearing — 6:00 to 18:00
 
 ```text
 hours_from_noon = 12 − solar_hour
+angle_from_noon = 15 * abs(hours_from_noon)
 
-west_amount = sin(15 * hours_from_noon)
+side_part = sin(angle_from_noon)
 
-noon_north = sin(latitude − declination)
+north_part = sin(latitude − declination)
+             − sin(latitude) * (1 − cos(angle_from_noon))
 
-meridian_angle = 90 * west_amount
-                 / (west_amount + abs(noon_north))
+meridian_angle = 90 * side_part
+                 / (side_part + abs(north_part))
 
-bearing = −meridian_angle          if latitude ≥ declination
-bearing = −180 + meridian_angle    if latitude < declination
+angle_from_north = meridian_angle          if north_part ≥ 0
+angle_from_north = 180 − meridian_angle    if north_part < 0
+
+east_west_sign = −1   for 6:00–12:00   (west)
+east_west_sign = +1   for 12:00–18:00  (east)
+
+bearing = east_west_sign * angle_from_north
 ```
+
+`north_part ≥ 0` means the shadow points north.  
+`north_part < 0` means it points south.
+
+Morning shadows are west of the noon line, so the bearing is negative.  
+Afternoon shadows are east of the noon line, so the bearing is positive.
+
+This one formula covers the whole day. There is no mirror hour and no separate afternoon rule.
 
 At noon:
 
 ```text
-west_amount = 0  →  meridian_angle = 0
+side_part = 0  →  meridian_angle = 0
+```
+
+- `latitude > declination` → `bearing = 0`
+- `latitude < declination` → `bearing = ±180` (the same direction)
+- `latitude = declination` → direction undefined
+
+For uniform ~4° accuracy at every hour, divide the first `north_part` term by `cos(declination)`:
+
+```text
+north_part = sin(latitude − declination) / cos(declination)
+             − sin(latitude) * (1 − cos(angle_from_noon))
 ```
 
 ### Noon / shortest shadow
@@ -123,33 +129,24 @@ Requires `|latitude − declination| < 90°` for a finite noon shadow.
 
 At exactly `90°`, the sun is on the horizon. If `|latitude − declination| > 90°`, the sun is below the horizon at noon.
 
-## 5. Afternoon — mirror of morning
-
-```text
-mirror_hour = 24 − solar_hour
-
-bearing = −( morning bearing at mirror_hour )
-```
-
-Examples:
-
-```text
-13:00 mirrors 11:00
-14:00 mirrors 10:00
-15:00 mirrors 9:00
-```
-
 ## Accuracy
 
-- **6:00–9:00:** typically 1–4°; worst about 8° at 9:00
-- **9:00–10:00:** worst about 10°
-- **10:00–12:00:** typically 3–6°; worst about 10° at 10:00
-- **11:00–12:00:** worst about 6°
+Morning and afternoon, 6:00–18:00, `|latitude| ≤ 89°`, `|declination| ≤ 23.45°`, sun above `5°`:
+
+```text
+simple version:          max ~7.5°, p95 ~4.9°, mean ~2.5°
+with /cos(declination):  max ~4.1°, p95 ~4.1°, mean ~2.5°
+```
+
+At 9:00 or 15:00: max ~4.1°, mean ~2°.
+
+The `90 × side_part / (side_part + |north_part|)` ratio is a vector angle approximation. It is exact at 0°, 45°, and 90°, and never off by more than about 4°.
 
 ## Field notes
 
 - Use **solar time**. The shortest shadow occurs at true solar noon.
-- Latitude and declination give the noon shadow’s length and direction, but not the clock time of noon; clock noon also needs longitude, time zone, and the equation of time.
-- If `sunrise_hour > 6:00`, the 6:00 value is before sunrise — start at `sunrise_hour`.
-- Near sunrise and sunset, shadows are long and direction changes quickly.
-- Near the `90°` limit, the sunrise rule is rough.
+- Use only when the sun is more than about `5°` above the horizon.
+- Polar night: no shadow. At the geographic pole, north is undefined.
+- At noon when `latitude = declination`: zero-length shadow, direction undefined.
+- No sunrise-time calculation is needed.
+- No `|latitude| + |declination| ≤ 90°` condition is needed; just require the sun above `5°`.
