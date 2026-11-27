@@ -34,7 +34,7 @@ To find north: sight from the stick base along the shadow to its tip, then turn 
 - `noon_shadow_ratio` — noon shadow length divided by stick height
 - `noon_shadow_length` — length of the shortest shadow
 
-## Common values
+## Common solar-hour values
 
 | `solar_hour` | `angle_from_noon` | `sin` | `cos` |
 |---:|---:|---:|---:|
@@ -150,3 +150,44 @@ The `90 × side_part / (side_part + |north_part|)` ratio is a vector angle appro
 - At noon when `latitude = declination`: zero-length shadow, direction undefined.
 - No sunrise-time calculation is needed.
 - No `|latitude| + |declination| ≤ 90°` condition is needed; just require the sun above `5°`.
+
+## Hand sin/cos — 85/60 (complementary)
+
+Use this when you have no calculator. `x` is the angle in degrees, `0° ≤ x ≤ 90°`.
+
+```text
+sin(x) = x / 60                          0° ≤ x ≤ 33°
+sin(x) = 1 − ((90 − x) / 85)²            33° < x ≤ 90°
+
+cos(x) = 1 − (x / 85)²                   0° ≤ x ≤ 57°
+cos(x) = (90 − x) / 60                   57° < x ≤ 90°
+```
+
+The two pieces meet at the split. Worst error is about `1.1°` of angle, or `0.013` in sine/cosine value.
+
+The rulebook's `57.3` / `1/2` version uses the exact tangent and Taylor parabola. This `85/60` version is tuned to be easier to remember and about twice as accurate.
+
+### Sin/cos values
+
+| `x` | `sin x` | `cos x` |
+|---:|---:|---:|
+| 0° | 0 | 1.000 |
+| 15° | .259 | .966 |
+| 30° | .500 | .866 |
+| 33° | .545 | .839 |
+| 45° | .707 | .707 |
+| 57° | .839 | .545 |
+| 60° | .866 | .500 |
+| 75° | .966 | .259 |
+| 90° | 1.000 | 0 |
+
+For angles outside `0°–90°`:
+
+```text
+sin(180° − x) = sin(x)
+sin(−x) = −sin(x)
+cos(180° − x) = −cos(x)
+cos(−x) = cos(x)
+```
+
+Also: `sin(x) = cos(90° − x)`.
