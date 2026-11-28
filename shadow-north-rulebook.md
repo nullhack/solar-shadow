@@ -619,6 +619,125 @@ the near-noon rule's own error.
 Fallback: Step 4 exact master formula (`rot = atan(X0/N)`), especially when
 `L` is close to `δ`.
 
+## 6am vs sunrise — why cos multiplies vs divides
+
+These are two different moments, not two approximations of the same angle:
+
+- **6:00 solar** fixes the hour angle at `H = −90°`.
+- **Sunrise** fixes the sun's altitude at `U = 0`.
+
+That difference is the whole reason one offset uses `cos L` as a multiplier
+and the other uses it as a divisor. Here `rot` is the rulebook angle from
+north toward west; on the morning side `rot = 90 + offset`, where `offset`
+is the signed angle from the west axis toward south.
+
+### Sun components
+
+With `H` signed (negative morning):
+
+```text
+E = −cos δ · sin H
+N =  cos L · sin δ − sin L · cos δ · cos H
+U =  sin L · sin δ + cos L · cos δ · cos H
+```
+
+`E` is east, `N` is north, `U` is up. The shadow points opposite the sun.
+
+### 6:00 solar — cos multiplies
+
+At 6am `H = −90°`, so `sin H = −1` and `cos H = 0`:
+
+```text
+E = cos δ
+N = cos L · sin δ
+```
+
+The shadow is west and south (for positive δ). Its angle from west toward
+south is
+
+```text
+tan(offset_6) = (cos L · sin δ) / cos δ
+              = cos L · tan δ
+
+offset_6 = atan( cos L · tan δ )
+rot_6    = 90 + offset_6
+```
+
+The north component is literally `cos L · sin δ`: the declination offset is
+projected onto the horizon by `cos L`. Hence the **multiply**.
+
+Hand form for `|δ| ≤ 23.45°`:
+
+```text
+offset_6 ≈ δ · cos L
+rot_6    ≈ 90 + δ · cos L
+```
+
+Worst error is about `0.52°` over all latitudes and solar declinations.
+
+### Sunrise — cos divides
+
+At sunrise `U = 0`:
+
+```text
+sin L · sin δ + cos L · cos δ · cos H = 0
+cos H = −tan L · tan δ
+```
+
+Substitute into `N`:
+
+```text
+N = cos L · sin δ − sin L · cos δ · cos H
+  = sin δ / cos L
+```
+
+The sun is on the horizon, so its horizontal direction has length 1. The
+angle from west therefore satisfies
+
+```text
+sin(offset_rise) = sin δ / cos L
+offset_rise = arcsin( sin δ / cos L )
+rot_rise    = 90 + offset_rise
+```
+
+The `1/cos L` comes from the altitude-zero condition, not from a projection
+at a fixed hour angle.
+
+Hand form:
+
+```text
+offset_rise ≈ δ / cos L
+rot_rise    ≈ 90 + δ / cos L
+```
+
+Use for `|δ| + |L| ≤ 75°`; the worst error there is about `2.1°`. At
+`|L| ≤ 20°` the simpler `offset_rise ≈ δ` is within about `1.5°`; at
+`|L| ≤ 10°` it is within about `0.4°`. The `75°` bound is an accuracy limit:
+sunrise itself exists up to `|δ| + |L| = 90°`.
+
+### Same day, two different times
+
+For `L = 40°`, `δ = +23.45°`:
+
+| moment | exact offset | hand offset | exact `rot` | hand `rot` |
+|---|---:|---:|---:|---:|
+| 6:00 solar | `18.4°` | `18.0°` | `108.4°` | `108.0°` |
+| sunrise ≈ 4:35 | `31.3°` | `30.6°` | `121.3°` | `120.6°` |
+
+6am uses `atan(cos L · tan δ)`; sunrise uses `arcsin(sin δ / cos L)`. Using
+the sunrise value at 6am would be off by about `12°`: the shadow has already
+swung from `31.3°` south of west at sunrise to `18.4°` south of west at 6am.
+
+**Short version:**
+
+```text
+6:00 solar:  rot ≈ 90 + δ · cos L
+sunrise:     rot ≈ 90 + δ / cos L
+```
+
+`δ` and `L` are in degrees. The first is the 6am shortcut; the second is the
+sunrise anchor used by the 6–9 rule.
+
 ## Bearing form — optional bridge
 
 `rot` measures from the shadow line to the meridian. If you want an absolute
