@@ -1,0 +1,158 @@
+# Core Field Card — Noon + First 2 Hours
+
+All angles are in degrees. `tan(x) = sin(x) / cos(x)`.
+
+Bearing is where the shadow points, clockwise from true north:
+
+```text
+0 = N      +90 = E      -90 = W      180 = S
+```
+
+To find north: `north_turn = -bearing`; positive means turn clockwise.
+
+Use one clock for `time`, `noon`, and `sunrise`.
+
+- `noon` = the time of the shortest shadow.
+- `sunrise` = the actual sunrise time.
+
+## Five things to remember
+
+```text
+1. Noon direction:   latitude vs declination
+2. Noon length:      stick_height * tan(abs(latitude - declination))
+3. Sunrise time:     day_half = 6 + 4 * tan(latitude) * tan(declination)
+                     sunrise = noon - day_half
+4. Sunrise bearing:  -(90 + declination / cos(latitude))
+5. First 2 hours:    turn = 15 * sin(latitude) * hours_from_sunrise
+```
+
+Everything below is the detail and the limits for those five lines.
+
+## 1. Noon direction
+
+At `time = noon`, compare `latitude` and `declination`:
+
+```text
+latitude > declination  ->  bearing 0    (shadow north)
+latitude < declination  ->  bearing 180  (shadow south)
+latitude = declination  ->  zero-length shadow; no direction
+```
+
+No sine and no ratio are needed for the direction.
+
+**Limits:** at the geographic pole there is no unique shortest shadow, so `noon` is undefined there.
+
+## 2. Noon length
+
+```text
+noon_gap = abs(latitude - declination)
+noon_shadow_length = stick_height * tan(noon_gap)
+```
+
+**Limits:**
+
+- `noon_gap < 90`: finite shadow.
+- `noon_gap = 90`: sun on the horizon; shadow effectively infinite.
+- `noon_gap > 90`: sun below the horizon at noon; no shadow.
+
+This is geometric. Refraction and the finite size of the sun blur the exact noon.
+
+## 3. Sunrise time
+
+Default, below about `55°` latitude:
+
+```text
+sunrise_factor = tan(latitude) * tan(declination)
+day_half_length = 6 + 4 * sunrise_factor
+sunrise = noon - day_half_length
+```
+
+Exact fallback, above about `55°` or near polar day:
+
+```text
+day_half_length = (90 + arcsin(sunrise_factor)) / 15
+sunrise = noon - day_half_length
+```
+
+**Limits:**
+
+- `abs(sunrise_factor) > 1`: no sunrise or sunset that day (polar day or night).
+- `abs(sunrise_factor) = 1`: the sun grazes the horizon.
+- At `60°` the easy version is about `15 min` off; use the exact fallback above `55°`.
+- Refraction makes the visible sunrise a few minutes earlier; ignore it for shadow direction.
+
+## 4. Sunrise direction
+
+Default, up to about `51°` latitude:
+
+```text
+sunrise_offset = declination / cos(latitude)
+sunrise_bearing = -(90 + sunrise_offset)
+```
+
+If `abs(latitude) <= 22°`, `sunrise_offset = declination` is enough.
+
+Exact fallback, above about `51°` latitude:
+
+```text
+sunrise_offset = arcsin( sin(declination) / cos(latitude) )
+sunrise_bearing = -(90 + sunrise_offset)
+```
+
+`sunrise_offset` is measured from west:
+
+- positive: shadow south of west
+- negative: shadow north of west
+
+**Limits:**
+
+- The medium version is within about `2°` up to `abs(latitude) = 51°`; at `60°` it is about `6°` off.
+- Sunrise requires `abs(latitude) + abs(declination) <= 90°`.
+- At `abs(latitude) + abs(declination) = 90°` the sun grazes the horizon.
+- Above `90°` there is no sunrise.
+- At the horizon the shadow length is effectively infinite; this line gives direction only.
+
+## 5. First 2 hours after sunrise
+
+```text
+hours_from_sunrise = time - sunrise
+turn = 15 * sin(latitude) * hours_from_sunrise
+bearing = sunrise_bearing + turn
+```
+
+`turn` is signed: positive turns clockwise, negative turns counterclockwise.
+
+**Limits:**
+
+- Morning only, with the sun above `5°`.
+- Use for the first `2 h` after sunrise.
+- Accuracy: under `1°` at `1 h`; about `3–4°` at `2 h`.
+- At `3 h` the all-day master is better on average.
+- Weak at low latitude **with large `abs(declination)`**. At the equator equinox the swing is near zero.
+- Assumes accurate `sunrise` and `sunrise_bearing`.
+
+## Declination input
+
+If you do not already have the declination:
+
+```text
+equinox_angle = + days from nearest equinox   between Mar and Sep
+                - days from nearest equinox   between Sep and Mar
+
+declination = 23.45 * sin(equinox_angle)
+```
+
+**Limits:**
+
+- Within about `±1°`; use an almanac for `1°` work.
+- Near an equinox, declination changes about `0.4°` per day.
+- Near a solstice it changes almost not at all; the solstice is about `92` days from an equinox.
+
+## Coverage
+
+This card covers:
+
+- the noon shadow
+- the first `2 h` after sunrise
+
+It does **not** cover mid-morning. For that, use the all-day master in `shadow-field-card.md`.
