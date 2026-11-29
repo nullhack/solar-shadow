@@ -166,15 +166,11 @@ The swing errors assume exact `sunrise` and `sunrise_bearing`. At `3 h` the main
 
 ## 6. Hand trig
 
-Use when you have no calculator. `x` is in degrees, `0° ≤ x ≤ 90°`.
+sin(x) ≈ x / 60             0° ≤ x ≤ 33°
+cos(x) ≈ 1 − (x / 85)²      0° ≤ x ≤ 57°
 
-```text
-sin(x) = x / 60                          0° ≤ x ≤ 33°
-sin(x) = 1 − ((90 − x) / 85)²            33° < x ≤ 90°
-
-cos(x) = 1 − (x / 85)²                   0° ≤ x ≤ 57°
-cos(x) = (90 − x) / 60                   57° < x ≤ 90°
-```
+sin(90° − x) = cos(x)
+cos(90° − x) = sin(x)
 
 Worst error is about `1.1°` of angle.
 
@@ -197,13 +193,24 @@ cos(180° − x) = −cos(x)
 cos(−x) = cos(x)
 ```
 
-## 7. City latitude examples — 2° level
+## 7. Distance from angles
+
+1° latitude  ≈ 111 km
+1° longitude ≈ 111 * cos(latitude) km
+
+km north/south = Δlatitude * 111
+km east/west   = Δlongitude * 111 * cos(latitude)
+
+At 40°: 1° longitude ≈ 85 km.
+At 60°: 1° longitude ≈ 55.5 km.
+
+## 8. City latitude examples — 2° level
 
 - **simple**: Mumbai `19.1°N`, Mexico City `19.4°N`
 - **medium**: São Paulo `23.5°S`, Dhaka `23.8°N`, Delhi `28.6°N`, Cairo `30.0°N`, Shanghai `31.2°N`, Tokyo `35.7°N`, Beijing `39.9°N`
 - **exact**: London `51.5°N`, Berlin `52.5°N`, Moscow `55.8°N`, Stockholm `59.3°N`, Reykjavik `64.1°N`, Punta Arenas `53.2°S`, Ushuaia `54.8°S`
 
-## 8. Extras — noon derivation
+## 9. Extras — noon derivation
 
 At noon, `angle_from_noon = 0`, so `cos(angle_from_noon) = 1`:
 

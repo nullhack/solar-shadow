@@ -429,6 +429,16 @@ Between anchors: straight lines (±1.5°). For x > 1 you can always flip:
 rot = 90 − atan(1/x). Polynomial alternative on [0,1]:
 `atan(x) ≈ 45x + x(1−x)(12.5 + 10x²)` (±0.42°).
 
+## Simplified hand sin/cos
+
+sin(x) ≈ x / 60             0° ≤ x ≤ 33°
+cos(x) ≈ 1 − (x / 85)²      0° ≤ x ≤ 57°
+
+sin(90° − x) = cos(x)
+cos(90° − x) = sin(x)
+
+Worst error is about 1.1°.
+
 ## Hand sin/cos — minimax piecewise (0–90°)
 
 For hand work, use the tangent line at one end and the parabola at the other.
@@ -959,3 +969,21 @@ Check: SG Oct 14, R_noon = 0.18 → z = 10.2, shadow north → L = −8.8 + 10.2
 | Parabola above the polar circle | true curve is an ellipse; usable near noon, fails near midnight |
 | Arctic, \|t\| ≥ 6 h | X₀ = tan(15t) diverges at ±6 h — table ends at 5.5 h |
 | Total expected error, good practice | **±2° typical** |
+
+## Distance from angles
+
+1° latitude  ≈ 111 km   (mean; about 110.6–111.7 km)
+1° longitude ≈ 111 * cos(latitude) km
+
+km north/south = Δlatitude * 111
+km east/west   = Δlongitude * 111 * cos(latitude)
+
+Δlatitude  = km / 111
+Δlongitude = km / (111 * cos(latitude))
+
+| latitude | 1° longitude |
+|---:|---:|
+| 0° | 111 km |
+| 30° | 96 km |
+| 45° | 78.5 km |
+| 60° | 55.5 km |
