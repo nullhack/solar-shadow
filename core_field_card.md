@@ -12,21 +12,23 @@ To find north: `north_turn = -bearing`; positive means turn clockwise.
 
 Use one clock for `time`, `noon`, and `sunrise`.
 
+- `time` = the current time.
 - `noon` = the time of the shortest shadow.
 - `sunrise` = the actual sunrise time.
+- `latitude`: `+` north, `−` south.
+- `declination`: `+` north, `−` south.
+- `stick_height` = height of the vertical stick.
 
 ## Five things to remember
 
 ```text
-1. Noon direction:   latitude vs declination
+1. Noon direction:   latitude > declination -> 0 N; < -> 180 S
 2. Noon length:      stick_height * tan(abs(latitude - declination))
 3. Sunrise time:     day_half = 6 + 4 * tan(latitude) * tan(declination)
                      sunrise = noon - day_half
 4. Sunrise bearing:  -(90 + declination / cos(latitude))
 5. First 2 hours:    turn = 15 * sin(latitude) * hours_from_sunrise
 ```
-
-Everything below is the detail and the limits for those five lines.
 
 ## 1. Noon direction
 
@@ -37,8 +39,6 @@ latitude > declination  ->  bearing 0    (shadow north)
 latitude < declination  ->  bearing 180  (shadow south)
 latitude = declination  ->  zero-length shadow; no direction
 ```
-
-No sine and no ratio are needed for the direction.
 
 **Limits:** at the geographic pole there is no unique shortest shadow, so `noon` is undefined there.
 
@@ -55,11 +55,11 @@ noon_shadow_length = stick_height * tan(noon_gap)
 - `noon_gap = 90`: sun on the horizon; shadow effectively infinite.
 - `noon_gap > 90`: sun below the horizon at noon; no shadow.
 
-This is geometric. Refraction and the finite size of the sun blur the exact noon.
+Geometric; refraction and the finite sun blur exact noon.
 
 ## 3. Sunrise time
 
-Default, below about `55°` latitude:
+Easy, below about `55°` latitude:
 
 ```text
 sunrise_factor = tan(latitude) * tan(declination)
@@ -67,7 +67,7 @@ day_half_length = 6 + 4 * sunrise_factor
 sunrise = noon - day_half_length
 ```
 
-Exact fallback, above about `55°` or near polar day:
+Exact, above about `55°` or near polar day:
 
 ```text
 day_half_length = (90 + arcsin(sunrise_factor)) / 15
@@ -78,21 +78,21 @@ sunrise = noon - day_half_length
 
 - `abs(sunrise_factor) > 1`: no sunrise or sunset that day (polar day or night).
 - `abs(sunrise_factor) = 1`: the sun grazes the horizon.
-- At `60°` the easy version is about `15 min` off; use the exact fallback above `55°`.
+- At `60°` the easy version is about `15 min` off; use the exact version above `55°`.
 - Refraction makes the visible sunrise a few minutes earlier; ignore it for shadow direction.
 
 ## 4. Sunrise direction
 
-Default, up to about `51°` latitude:
+Medium, up to about `51°` latitude:
 
 ```text
 sunrise_offset = declination / cos(latitude)
 sunrise_bearing = -(90 + sunrise_offset)
 ```
 
-If `abs(latitude) <= 22°`, `sunrise_offset = declination` is enough.
+Low latitude shortcut: if `abs(latitude) <= 22°`, `sunrise_offset = declination` is enough.
 
-Exact fallback, above about `51°` latitude:
+Exact, above about `51°` latitude:
 
 ```text
 sunrise_offset = arcsin( sin(declination) / cos(latitude) )
@@ -106,7 +106,7 @@ sunrise_bearing = -(90 + sunrise_offset)
 
 **Limits:**
 
-- The medium version is within about `2°` up to `abs(latitude) = 51°`; at `60°` it is about `6°` off.
+- `declination / cos(latitude)` is within about `2°` up to `abs(latitude) = 51°`; at `60°` it is about `6°` off.
 - Sunrise requires `abs(latitude) + abs(declination) <= 90°`.
 - At `abs(latitude) + abs(declination) = 90°` the sun grazes the horizon.
 - Above `90°` there is no sunrise.
@@ -127,11 +127,11 @@ bearing = sunrise_bearing + turn
 - Morning only, with the sun above `5°`.
 - Use for the first `2 h` after sunrise.
 - Accuracy: under `1°` at `1 h`; about `3–4°` at `2 h`.
-- At `3 h` the all-day master is better on average.
+- Past `2 h`, use the full field card.
 - Weak at low latitude **with large `abs(declination)`**. At the equator equinox the swing is near zero.
 - Assumes accurate `sunrise` and `sunrise_bearing`.
 
-## Declination input
+## Declination
 
 If you do not already have the declination:
 
@@ -155,4 +155,4 @@ This card covers:
 - the noon shadow
 - the first `2 h` after sunrise
 
-It does **not** cover mid-morning. For that, use the all-day master in `shadow-field-card.md`.
+It does **not** cover mid-morning. For that, use the full field card in `shadow-field-card.md`.
