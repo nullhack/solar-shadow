@@ -19,6 +19,16 @@ Use one clock for `time`, `noon`, and `sunrise`.
 - `declination`: `+` north, `−` south.
 - `stick_height` = height of the vertical stick.
 
+**Clock noon.** If you need `noon` in advance:
+
+```text
+clock_noon ≈ 12:00 + 4 min/° × (standard_meridian − longitude)
+```
+
+`longitude`: `+` east, `−` west. `standard_meridian = 15 × UTC offset`.
+
+Worst error about `±15 min` from the equation of time. Add `1 h` if daylight saving is active.
+
 ## Five things to remember
 
 ```text

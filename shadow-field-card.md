@@ -164,6 +164,18 @@ Use in the morning, with the sun above `5°`, for the first `2 h` after sunrise.
 
 The swing errors assume exact `sunrise` and `sunrise_bearing`. At `3 h` the main bearing is better on average. At low latitude with a large `abs(declination)`, switch after about `1 h`.
 
+### 5.4 Clock noon and EoT
+
+```text
+clock_noon ≈ 12:00 + 4 min/° × (standard_meridian − longitude) − EoT
+
+B = 360 × (N − 81) / 364
+EoT ≈ 9.87 sin(2B) − 7.53 cos(B)   minutes
+```
+
+`N` = day of year. `longitude`: `+` east, `−` west. `standard_meridian = 15 × UTC offset`.
+Positive `EoT` means the sundial is ahead; subtract it. Accuracy about `±2 min`. Add `1 h` if daylight saving is active.
+
 ## 6. Hand trig
 
 ```text

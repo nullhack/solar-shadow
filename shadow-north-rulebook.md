@@ -991,3 +991,32 @@ km east/west   = Δlongitude * 111 * cos(latitude)
 | 30° | 96 km |
 | 45° | 78.5 km |
 | 60° | 55.5 km |
+
+## Equation of time (EoT)
+
+Mean solar noon:
+
+```text
+mean_noon = 12:00 + 4 min/° × (standard_meridian − longitude)
+```
+
+Full EoT approximation:
+
+```text
+B = 360 × (N − 81) / 364
+EoT = 9.87 sin(2B) − 7.53 cos(B) − 1.5 sin(B)   minutes
+```
+
+Actual clock noon:
+
+```text
+clock_noon = mean_noon − EoT
+```
+
+`N` = day of year (`Jan 1 = 1`). `longitude`: `+` east, `−` west. `standard_meridian = 15 × UTC offset`.
+Positive `EoT` means the sundial is ahead of mean time; subtract it. Add `1 h` if daylight saving is active.
+
+Approximation error is about `±0.5 min`. EoT is zero near Apr 15, Jun 13, Sep 1, and Dec 25; it reaches about `+16 min` in early November and `−14 min` in mid-February.
+
+Example — São Paulo, 2026-11-29: `longitude = −46.633°`, UTC−3, `N = 333`.
+`mean_noon = 12:06:32`; `EoT ≈ +10.6 min`; `clock_noon ≈ 11:55:56`.
