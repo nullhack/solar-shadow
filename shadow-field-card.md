@@ -54,16 +54,14 @@ This is within about `±1°`; use an almanac for 1° work. Near an equinox, decl
 
 ## 3. Noon
 
-At `time = noon`:
+At `time = noon`, compare `latitude` and `declination`:
 
 ```text
-noon_north = sin(latitude − declination) / cos(declination)
-
-bearing = 0      if noon_north > 0    (shadow north)
-bearing = 180    if noon_north < 0    (shadow south)
+bearing = 0      if latitude > declination    (shadow north)
+bearing = 180    if latitude < declination    (shadow south)
 ```
 
-If `noon_north = 0`, the shadow has zero length and no direction.
+If `latitude = declination`, the shadow has zero length and no direction.
 
 ```text
 noon_zenith_angle = abs(latitude − declination)
