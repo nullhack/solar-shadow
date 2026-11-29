@@ -166,11 +166,13 @@ The swing errors assume exact `sunrise` and `sunrise_bearing`. At `3 h` the main
 
 ## 6. Hand trig
 
+```text
 sin(x) ≈ x / 60             0° ≤ x ≤ 33°
 cos(x) ≈ 1 − (x / 85)²      0° ≤ x ≤ 57°
 
 sin(90° − x) = cos(x)
 cos(90° − x) = sin(x)
+```
 
 Worst error is about `1.1°` of angle.
 
@@ -195,11 +197,13 @@ cos(−x) = cos(x)
 
 ## 7. Distance from angles
 
+```text
 1° latitude  ≈ 111 km
 1° longitude ≈ 111 * cos(latitude) km
 
 km north/south = Δlatitude * 111
 km east/west   = Δlongitude * 111 * cos(latitude)
+```
 
 At 40°: 1° longitude ≈ 85 km.
 At 60°: 1° longitude ≈ 55.5 km.

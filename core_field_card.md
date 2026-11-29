@@ -150,16 +150,20 @@ declination = 23.45 * sin(equinox_angle)
 
 ## Hand sin/cos
 
+```text
 sin(x) ≈ x / 60             0° ≤ x ≤ 33°
 cos(x) ≈ 1 − (x / 85)²      0° ≤ x ≤ 57°
 
 sin(90° − x) = cos(x)
 cos(90° − x) = sin(x)
+```
 
 ## Distance
 
+```text
 1° latitude  ≈ 111 km
 1° longitude ≈ 111 * cos(latitude) km
+```
 
 ## Coverage
 

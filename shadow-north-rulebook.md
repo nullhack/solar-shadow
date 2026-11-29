@@ -431,11 +431,13 @@ rot = 90 − atan(1/x). Polynomial alternative on [0,1]:
 
 ## Simplified hand sin/cos
 
+```text
 sin(x) ≈ x / 60             0° ≤ x ≤ 33°
 cos(x) ≈ 1 − (x / 85)²      0° ≤ x ≤ 57°
 
 sin(90° − x) = cos(x)
 cos(90° − x) = sin(x)
+```
 
 Worst error is about 1.1°.
 
@@ -972,6 +974,7 @@ Check: SG Oct 14, R_noon = 0.18 → z = 10.2, shadow north → L = −8.8 + 10.2
 
 ## Distance from angles
 
+```text
 1° latitude  ≈ 111 km   (mean; about 110.6–111.7 km)
 1° longitude ≈ 111 * cos(latitude) km
 
@@ -980,6 +983,7 @@ km east/west   = Δlongitude * 111 * cos(latitude)
 
 Δlatitude  = km / 111
 Δlongitude = km / (111 * cos(latitude))
+```
 
 | latitude | 1° longitude |
 |---:|---:|
