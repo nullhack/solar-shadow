@@ -153,6 +153,37 @@ else:                                     sunrise_offset = arcsin( sin(declinati
 
 At `abs(latitude) + abs(declination) = 90°`, the sun grazes the horizon. At the horizon the shadow length is effectively infinite; this block gives direction only.
 
+High latitude (`|latitude| ≥ 57°`):
+
+```text
+r = declination / (90° − |latitude|)
+
+if |r| ≤ 0.55:
+    offset = 60 * r
+else:
+    offset = sign(r) * (90 − 85 * sqrt(1 − |r|))
+
+sunrise_bearing = −(90 + offset)
+```
+
+- `|latitude| + |declination| ≤ 90°`.
+- `|r| ≤ 1`; if `|r| > 1`, no sunrise; at `= 1`, the sun grazes.
+- Pole undefined.
+
+Max `|declination|` for `|r| ≤ 0.55`:
+
+| `|latitude|` | max `|declination|` |
+|---:|---:|
+| 57° | 18.15° |
+| 60° | 16.50° |
+| 63° | 14.85° |
+| 66° | 13.20° |
+| 70° | 11.00° |
+| 75° | 8.25° |
+| 80° | 5.50° |
+| 85° | 2.75° |
+| 89° | 0.55° |
+
 ### 5.3 Sunrise swing — up to 4 hours
 
 **Standard (best first 2 h):**
