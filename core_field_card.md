@@ -1,6 +1,6 @@
 # Core Field Card — Noon + Sunrise/Sunset Swing
 
-All angles are in degrees. `tan(x) = sin(x) / cos(x)`.
+All angles are in degrees.
 
 Bearing is where the shadow points, clockwise from true north:
 
@@ -41,7 +41,7 @@ cos(90° − x) = sin(x)
 
 1. Noon direction:   latitude > declination -> 0 N; < -> 180 S
 2. Noon length:      stick_height * tan(abs(latitude - declination))
-3. Sunrise time:     sunrise = noon - 6 - 4 * tan(latitude) * tan(declination)
+3. Sunrise time:     sunrise = noon - 6 h - 240 * tan(latitude) * tan(declination) min
 4. Sunrise bearing:  -(90 + declination / cos(latitude))
 5. Sunrise/sunset swing (1–4 h): k = hours/10; turn = 15 * sin(latitude - k*declination) * hours
 ```
@@ -79,8 +79,8 @@ Easy, below about `55°` latitude:
 
 ```text
 sunrise_factor = tan(latitude) * tan(declination)
-day_half_length = 6 + 4 * sunrise_factor
-sunrise = noon - day_half_length
+sunrise = noon - 6 h - 240 * sunrise_factor min
+sunset = noon + 6 h + 240 * sunrise_factor min
 ```
 
 Exact, above about `55°` or near polar day:
@@ -88,6 +88,7 @@ Exact, above about `55°` or near polar day:
 ```text
 day_half_length = (90 + arcsin(sunrise_factor)) / 15
 sunrise = noon - day_half_length
+sunset = noon + day_half_length
 ```
 
 **Limits:**
@@ -143,7 +144,6 @@ k = hours_before_sunset / 10
 turn = 15 * sin(latitude - k*declination) * hours_before_sunset
 bearing = sunset_bearing - turn
 
-sunset = noon + day_half
 sunset_bearing = -sunrise_bearing
 ```
 
@@ -174,6 +174,8 @@ declination = 23.45 * sin(equinox_angle)
 - Near a solstice it changes almost not at all; the solstice is about `92` days from an equinox.
 
 ## Hand sin/cos
+
+tan(x) = sin(x) / cos(x)
 
 ```text
 sin(x) ≈ x / 60             0° ≤ x ≤ 33°
