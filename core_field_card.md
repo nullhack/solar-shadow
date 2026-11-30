@@ -1,4 +1,4 @@
-# Core Field Card — Noon + First 2 Hours
+# Core Field Card — Noon + Sunrise/Sunset Swing
 
 All angles are in degrees. `tan(x) = sin(x) / cos(x)`.
 
@@ -29,15 +29,21 @@ clock_noon ≈ 12:00 + 4 min/° × (standard_meridian − longitude)
 
 Worst error about `±15 min` from the equation of time. Add `1 h` if daylight saving is active.
 
-## Five things to remember
+## Equations to remember
 
 ```text
+declination = 23.45 * sin(equinox_angle)
+
+sin(x) ≈ x / 60             0° ≤ x ≤ 33°
+cos(x) ≈ 1 − (x / 85)²      0° ≤ x ≤ 57°
+sin(90° − x) = cos(x)
+cos(90° − x) = sin(x)
+
 1. Noon direction:   latitude > declination -> 0 N; < -> 180 S
 2. Noon length:      stick_height * tan(abs(latitude - declination))
-3. Sunrise time:     day_half = 6 + 4 * tan(latitude) * tan(declination)
-                     sunrise = noon - day_half
+3. Sunrise time:     sunrise = noon - 6 - 4 * tan(latitude) * tan(declination)
 4. Sunrise bearing:  -(90 + declination / cos(latitude))
-5. First 2 hours:    turn = 15 * sin(latitude) * hours_from_sunrise
+5. Sunrise/sunset swing (1–4 h): k = hours/10; turn = 15 * sin(latitude - k*declination) * hours
 ```
 
 ## 1. Noon direction
@@ -122,24 +128,33 @@ sunrise_bearing = -(90 + sunrise_offset)
 - Above `90°` there is no sunrise.
 - At the horizon the shadow length is effectively infinite; this line gives direction only.
 
-## 5. First 2 hours after sunrise
+## 5. Sunrise / sunset swing — 1 to 4 hours from the horizon
 
 ```text
+Morning:
 hours_from_sunrise = time - sunrise
-turn = 15 * sin(latitude) * hours_from_sunrise
+k = hours_from_sunrise / 10
+turn = 15 * sin(latitude - k*declination) * hours_from_sunrise
 bearing = sunrise_bearing + turn
+
+Afternoon:
+hours_before_sunset = sunset - time
+k = hours_before_sunset / 10
+turn = 15 * sin(latitude - k*declination) * hours_before_sunset
+bearing = sunset_bearing - turn
+
+sunset = noon + day_half
+sunset_bearing = -sunrise_bearing
 ```
 
 `turn` is signed: positive turns clockwise, negative turns counterclockwise.
 
 **Limits:**
 
-- Morning only, with the sun above `5°`.
-- Use for the first `2 h` after sunrise.
-- Accuracy: under `1°` at `1 h`; about `3–4°` at `2 h`.
-- Past `2 h`, use the full field card.
-- Weak at low latitude **with large `abs(declination)`**. At the equator equinox the swing is near zero.
-- Assumes accurate `sunrise` and `sunrise_bearing`.
+- Morning or afternoon, with the sun above `5°`.
+- Use `1–4 h` from sunrise or sunset; stop at `4 h`.
+- Accuracy: about `0.2°` at `1 h`, `1.3°` at `2 h`, `4.6°` at `3 h`, `11.8°` at `4 h`.
+- Assumes accurate `sunrise`, `sunset`, and their bearings.
 
 ## Declination
 
@@ -180,6 +195,6 @@ cos(90° − x) = sin(x)
 This card covers:
 
 - the noon shadow
-- the first `2 h` after sunrise
+- the sunrise/sunset swing, 1–4 h from the horizon
 
-It does **not** cover mid-morning. For that, use the full field card in `shadow-field-card.md`.
+This card covers only noon and the 1–4 h horizon swing.

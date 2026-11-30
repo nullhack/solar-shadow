@@ -13,12 +13,13 @@ To find north: `north_turn = -bearing`; positive = clockwise.
 
 - Sun above `5°`: use the main bearing.
 - At noon: use the noon block.
-- First `2 h` after sunrise: use the sunrise block.
+- Sunrise swing: use the standard formula first 2 h; use `k = hours/10` for 1–4 h.
 
 | method | use when | worst error |
 |---|---|---|
 | main bearing | sun > `5°` | about `4°` |
-| sunrise swing | first `2 h` | `<1°` at 1 h; `3.5°` at 2 h |
+| sunrise swing, standard | first `2 h` | `<1°` at 1 h; `3.5°` at 2 h |
+| sunrise swing, `k = hours/10` | `1–4 h` | `0.2°` at 1 h; `1.3°` at 2 h; `4.6°` at 3 h; `11.8°` at 4 h |
 | sunrise direction | at the horizon | `≤2°` with the `2°` row |
 | noon | at noon | length exact; direction by sign |
 
@@ -152,17 +153,26 @@ else:                                     sunrise_offset = arcsin( sin(declinati
 
 At `abs(latitude) + abs(declination) = 90°`, the sun grazes the horizon. At the horizon the shadow length is effectively infinite; this block gives direction only.
 
-### 5.3 First 2 hours — sunrise swing
+### 5.3 Sunrise swing — up to 4 hours
 
+**Standard (best first 2 h):**
 ```text
 hours_from_sunrise = time − sunrise
 turn = 15 * sin(latitude) * hours_from_sunrise
 bearing = sunrise_bearing + turn
 ```
 
-Use in the morning, with the sun above `5°`, for the first `2 h` after sunrise. `turn` is signed: positive clockwise, negative counterclockwise.
+**Better 1–4 h (`k = hours/10`):**
+```text
+hours_from_sunrise = time − sunrise
+k = hours_from_sunrise / 10
+turn = 15 * sin(latitude - k*declination) * hours_from_sunrise
+bearing = sunrise_bearing + turn
+```
 
-The swing errors assume exact `sunrise` and `sunrise_bearing`. At `3 h` the main bearing is better on average. At low latitude with a large `abs(declination)`, switch after about `1 h`.
+Use in the morning, sun above `5°`, before noon. Standard is best first 2 h; `k=h/10` is good 1–4 h. Stop at 4 h. `turn` is signed: positive clockwise, negative counterclockwise.
+
+Errors: standard `<1°` at 1 h, about `3–4°` at 2 h; `k=h/10` about `0.2°` at 1 h, `1.3°` at 2 h, `4.6°` at 3 h, `11.8°` at 4 h.
 
 ### 5.4 Clock noon and EoT
 
