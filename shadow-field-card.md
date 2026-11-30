@@ -177,14 +177,25 @@ Errors: standard `<1°` at 1 h, about `3–4°` at 2 h; `k=h/10` about `0.2°` a
 ### 5.4 Clock noon and EoT
 
 ```text
-clock_noon ≈ 12:00 + 4 min/° × (standard_meridian − longitude) − EoT
-
-B = 360 × (N − 81) / 364
-EoT ≈ 9.87 sin(2B) − 7.53 cos(B)   minutes
+mean_noon = 12:00 + 4 min/° × (standard_meridian − longitude)
+B = 360 × (N − 83) / 364
+EoT = 9.87 sin(2B) − 7.53 cos(B) − 1.5 sin(B)   minutes
+clock_noon = mean_noon − EoT
 ```
 
 `N` = day of year. `longitude`: `+` east, `−` west. `standard_meridian = 15 × UTC offset`.
-Positive `EoT` means the sundial is ahead; subtract it. Accuracy about `±2 min`. Add `1 h` if daylight saving is active.
+Positive `EoT` means the sundial is ahead; subtract it. Add `1 h` if daylight saving is active.
+
+**83 analysis** — worst `|EoT error|`, `N = 1..365`:
+
+| EoT | phase `c` | max |
+|---|---:|---:|
+| 2-term | 81 | 2.68 min |
+| 2-term | 83 | 1.77 min |
+| 3-term | 81 | 1.16 min |
+| 3-term | 83 | 0.61 min |
+
+`c = 82.58` is the 3-term max optimum: `0.48 min`. Singapore, 1 Dec (`N = 335`): 3-term `c = 83` ≈ `10.618 min`; actual ≈ `10.709 min`; error ≈ `0.09 min`.
 
 ## 6. Hand trig
 
