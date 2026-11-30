@@ -170,19 +170,11 @@ sunrise_bearing = −(90 + offset)
 - `|r| ≤ 1`; if `|r| > 1`, no sunrise; at `= 1`, the sun grazes.
 - Pole undefined.
 
-Max `|declination|` for `|r| ≤ 0.55`:
+For `|r| ≤ 0.55`:
 
-| latitude | max declination |
-|---:|---:|
-| 57° | 18.15° |
-| 60° | 16.50° |
-| 63° | 14.85° |
-| 66° | 13.20° |
-| 70° | 11.00° |
-| 75° | 8.25° |
-| 80° | 5.50° |
-| 85° | 2.75° |
-| 89° | 0.55° |
+```text
+|declination| ≤ 49.5° − 0.55 × |latitude|
+```
 
 ### 5.3 Sunrise swing — up to 4 hours
 
