@@ -25,11 +25,11 @@ Use one clock for `time`, `noon`, `sunrise`, and `sunset`.
 ```text
 mean_noon = 12:00 + 4 min/° × (standard_meridian − longitude)
 B = 360 × (N − 83) / 364
-EoT ≈ 10 sin(2B) − 7.5 cos(B)   minutes
+EoT ≈ 10 sin(2B) − 7 cos(B)   minutes
 clock_noon = mean_noon − EoT
 ```
 
-`N` = day of year. `longitude`: `+` east, `−` west. `standard_meridian = 15 × UTC offset`. Error max ≈`1.8 min`, mean ≈`1.1 min`. Add `1 h` for daylight saving.
+`N` = day of year. `longitude`: `+` east, `−` west. `standard_meridian = 15 × UTC offset`. Error max ≈`1.8 min`, mean ≈`1.05 min`. Add `1 h` for daylight saving.
 
 ## Equations to remember
 
