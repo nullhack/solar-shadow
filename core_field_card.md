@@ -120,7 +120,7 @@ sunrise_bearing = −(90 + offset)
 
 Max `|declination|` for `|r| ≤ 0.55`:
 
-| `|latitude|` | max `|declination|` |
+| latitude | max declination |
 |---:|---:|
 | 57° | 18.15° |
 | 60° | 16.50° |
