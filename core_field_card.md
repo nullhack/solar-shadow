@@ -29,11 +29,11 @@ EoT ≈ 10 sin(2B) − 7 cos(B)   minutes
 clock_noon = mean_noon − EoT
 ```
 
-`N` = day of year. `longitude`: `+` east, `−` west. `standard_meridian = 15 × UTC offset`. Error max ≈`1.8 min`, mean ≈`1.05 min`. Add `1 h` for daylight saving.
+`N` = day of year (`1` = 1 Jan). `longitude`: `+` east, `−` west. `standard_meridian = 15 × UTC offset`. Error max ≈`1.8 min`, mean ≈`1.05 min`. Add `1 h` for daylight saving.
 
 ## Equations to remember
 
-1. **Declination.** `declination = 23.45 * sin(equinox_angle)`. `equinox_angle` is signed days from the nearest equinox: `+` between Mar and Sep, `−` between Sep and Mar. Accurate about `±1°`.
+1. **Declination.** `declination = 23.45 * sin(equinox_angle)`. `equinox_angle` is signed days from the nearest equinox (Mar 20 / Sep 22): `+` between Mar and Sep, `−` between Sep and Mar. Accurate about `±1°`.
 
 2. **Hand sin/cos.** `sin x ≈ x / 60` (`0–33°`); `cos x ≈ 1 − (x / 85)²` (`0–57°`); `sin(90 − x) = cos x`; `tan = sin / cos`.
 
@@ -41,11 +41,11 @@ clock_noon = mean_noon − EoT
 
 4. **Noon direction.** `latitude > declination -> 0 N`; `latitude < declination -> 180 S`; `latitude = declination -> zero shadow`.
 
-5. **Noon length.** `stick_height * tan(abs(latitude − declination))`.
+5. **Noon length.** `stick_height * tan(abs(latitude − declination))` (`abs(latitude − declination) < 90°`).
 
-6. **Sunrise time.** Easy: `sunrise = noon − 6 h − 240 * tan(latitude) * tan(declination) min`. Easy error about `4–5 min` at `55°` and `15 min` at `60°`.
+6. **Sunrise time.** Easy (<55°): `sunrise = noon − 6 h − 240 * tan(latitude) * tan(declination) min`. Worst-case error about `4–5 min` at `55°` and `15 min` at `60°`.
 
-7. **Sunrise bearing.** `sunrise_bearing = -(90 + declination / cos(latitude))`.
+7. **Sunrise bearing.** `sunrise_bearing = -(90 + declination / cos(latitude))` (`abs(latitude) ≤ 51°`).
 
 8. **Sunrise/sunset swing.** `k = hours / 10`; `turn = 15 * sin(latitude − k * declination) * hours`. Morning: `bearing = sunrise_bearing + turn`. Afternoon: `bearing = sunset_bearing − turn`.
 
@@ -72,14 +72,14 @@ day_half = (90 + arcsin(sunrise_factor)) / 15
 sunrise = noon − day_half
 ```
 
-Easy, below about `55°` latitude:
+Easy, below `55°` latitude (worst-case errors):
 
 ```text
 sunrise = noon − 6 h − 240 * sunrise_factor min
+sunset = noon + 6 h + 240 * sunrise_factor min
 ```
 
-
-Easy is about `4–5 min` off at `55°` and about `15 min` at `60°`. Use exact above `55°` or in polar conditions.
+Worst-case error is about `4–5 min` at `55°` and about `15 min` at `60°`. Use exact above `55°` or in polar conditions.
 
 ## Sunrise bearing
 
@@ -96,10 +96,10 @@ sunrise_bearing = -(90 + sunrise_offset)
 | method | `sunrise_offset` | use when | error |
 |---|---|---|---|
 | simple | `declination` | `abs(latitude) ≤ 22°` | about `2°` |
-| medium | `declination / cos(latitude)` | `abs(latitude) ≤ 51°` | about `2°` to 51°; `6°` at 60° |
-| exact | `arcsin(sin(declination) / cos(latitude))` | otherwise | exact |
+| medium | `declination / cos(latitude)` | `22° < abs(latitude) ≤ 51°` | about `2°` to 51°; `6°` at 60° |
+| exact | `arcsin(sin(declination) / cos(latitude))` | `51° < abs(latitude) < 57°` | exact |
 
-`2°` target: simple up to `22°`, medium up to `51°`, exact otherwise.
+`2°` target: simple up to `22°`, medium `22–51°`, exact `51–57°`.
 
 High latitude (`|latitude| ≥ 57°`):
 
@@ -124,6 +124,8 @@ For `|r| ≤ 0.55`:
 |declination| ≤ 49.5° − 0.55 × |latitude|
 ```
 
+Hand error is about `2.7°` at `57°`, falling to about `2°` above `66°`. Use exact for `51–57°`; use this hand form for `≥57°`.
+
 ## Sunrise/sunset swing
 
 ```text
@@ -141,18 +143,21 @@ sunset = noon + day_half
 sunset_bearing = -sunrise_bearing
 ```
 
+With easy sunrise, use the easy `sunset` in Sunrise time.
+
 `turn` is signed: positive clockwise, negative counterclockwise.
 
 ## Limits
 
 - Bearing work: sun above `5°`.
 - Noon: `noon_gap < 90` finite; `noon_gap = 90` sun grazes the horizon, shadow effectively infinite; `noon_gap > 90` sun below the horizon, no shadow.
-- Noon at the geographic pole: no unique shortest shadow, so `noon` is undefined.
-- `latitude = declination`: zero-length shadow, no direction.
+- Geographic pole: `tan(latitude)` is undefined and north is undefined, so `noon`, sunrise, sunset, and bearings are undefined.
+- `latitude = declination`: zero-length shadow, no direction. Noon direction is unreliable if `abs(latitude − declination) < ~1°`: declination error can flip it.
 - Sunrise/sunset: `abs(tan(latitude) * tan(declination)) > 1` none that day (polar day or night); `= 1` the sun grazes the horizon.
 - Sunrise bearing: requires `abs(latitude) + abs(declination) ≤ 90°`; `= 90°` the sun grazes the horizon; `> 90°` no sunrise.
 - Horizon shadows are effectively infinite; sunrise/sunset bearings give direction only.
-- Swing: use `1–4 h` from sunrise or sunset; stop at `4 h`. Errors about `0.2°` at `1 h`, `1.3°` at `2 h`, `4.6°` at `3 h`, `11.8°` at `4 h`.
+- Swing: use `1–4 h` from sunrise or sunset; stop at `4 h`. Errors about `0.2°` at `1 h`, `1.3°` at `2 h`, `4.6°` at `3 h`, `11.8°` at `4 h`, assuming exact sunrise/sunset time and bearings; easy/medium adds error.
+- Swing at `3 h` is `<5°` (`4.6°`); at `4 h` it is `11.8°`.
 - Declination: within about `±1°`; use an almanac for `1°` work. Near an equinox it changes about `0.4°/day`.
 - Refraction makes visible sunrise a few minutes earlier; ignore it for shadow direction.
 - Scope: noon and the `1–4 h` horizon swing.
